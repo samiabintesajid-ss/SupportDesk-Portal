@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportDesk — Ticket Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+
+    <!-- Top Header -->
+
+    <header class="navbar">
+      <a href="#tickets" class="logo" id="logoLink">
+        <svg class="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+          <path d="M13 5v2" />
+          <path d="M13 17v2" />
+          <path d="M13 11v2" />
+        </svg>
+        <span>SupportDesk</span>
+      </a>
+      <button type="button" class="btn primary-btn" id="newTicketBtn">+ New Ticket</button>
+    </header>
+
+
+    <!-- Notification Banner -->
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <!-- Screen 1: Ticket List -->
+
+    <main id="ticketListPage" class="ticket-layout">
+      <aside class="sidebar">
+        <nav class="menu" id="sidebarMenu">
+          <button type="button" class="menu-item active" data-status="All">
+            All Tickets (<span id="allCount">4</span>)
+          </button>
+          <button type="button" class="menu-item" data-status="Open">
+            Open (<span id="openCount">2</span>)
+          </button>
+          <button type="button" class="menu-item" data-status="In Progress">
+            In Progress (<span id="progressCount">1</span>)
+          </button>
+          <button type="button" class="menu-item" data-status="Resolved">
+            Resolved (<span id="resolvedCount">1</span>)
+          </button>
+        </nav>
+      </aside>
+
+      <section class="main-panel">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <label for="searchInput" class="hidden-label">Search tickets by ID or keyword</label>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search tickets by ID or keyword..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-row" id="filterTabs" role="tablist" aria-label="Filter tickets">
+          <button type="button" class="filter-pill active" data-status="All" role="tab" aria-selected="true">All</button>
+          <button type="button" class="filter-pill" data-status="Open" role="tab" aria-selected="false">Open</button>
+          <button type="button" class="filter-pill" data-status="In Progress" role="tab" aria-selected="false">In Progress</button>
+          <button type="button" class="filter-pill" data-status="Resolved" role="tab" aria-selected="false">Resolved</button>
+        </div>
+
+        <div id="ticketsWrap" class="tickets-wrap"></div>
+
+        <div id="emptyBox" class="empty-box" hidden>
+          <div class="empty-emoji" aria-hidden="true">🔍</div>
+          <h3>No matching tickets found</h3>
+          <p>Try clearing your search or changing the status filter.</p>
+          <button type="button" class="btn secondary-btn" id="resetFiltersBtn">Clear Filters</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Screen 2: Create Ticket -->
+
+    <main id="createTicketPage" class="center-page" hidden>
+      <div class="form-container">
+        <button type="button" class="back-btn" id="backFromFormBtn">← Back to Tickets</button>
+
+        <div class="box form-box">
+          <h1 class="box-title">Submit a New Support Ticket</h1>
+          <p class="box-subtitle">Fill out the details below and a support agent will get back to you shortly.</p>
+
+          <form id="ticketForm" novalidate>
+            <div class="field">
+              <label for="nameInput" class="field-label">Your Name</label>
+              <input
+                type="text"
+                id="nameInput"
+                class="input"
+                placeholder="Enter your name (optional)"
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="field">
+              <label for="subjectInput" class="field-label">Subject <span class="star">*</span></label>
+              <input
+                type="text"
+                id="subjectInput"
+                class="input"
+                placeholder="e.g., Promo code did not apply at checkout"
+              />
+              <span class="error-msg" id="subjectError" hidden>Please enter a ticket subject.</span>
+            </div>
+
+            <div class="field">
+              <label for="categorySelect" class="field-label">Category</label>
+              <select id="categorySelect" class="input">
+                <option value="Billing & Payments" selected>Billing &amp; Payments</option>
+                <option value="Delivery">Delivery</option>
+                <option value="Technical Issue">Technical Issue</option>
+                <option value="Account & Access">Account &amp; Access</option>
+              </select>
+            </div>
+
+            <fieldset class="field priority-group">
+              <legend class="field-label">Priority</legend>
+              <div class="radio-row">
+                <label class="radio-label">
+                  <input type="radio" name="priority" value="Low" />
+                  <span>Low</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="priority" value="Medium" checked />
+                  <span>Medium</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="priority" value="High" />
+                  <span>High</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="descInput" class="field-label">Description <span class="star">*</span></label>
+              <textarea
+                id="descInput"
+                class="input textarea"
+                rows="4"
+                placeholder="Describe the issue in detail..."
+              ></textarea>
+              <span class="error-msg" id="descError" hidden>Please enter a description of your issue.</span>
+            </div>
+
+            <div class="field">
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload file">
+                <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf" hidden />
+                <p class="dropzone-title">Click or drag files here to upload</p>
+                <p class="dropzone-note">(PNG, JPG, PDF up to 10MB)</p>
+                <div id="attachmentList" class="attachment-list"></div>
+              </div>
+            </div>
+
+            <div class="form-buttons">
+              <button type="button" class="btn secondary-btn" id="cancelFormBtn">Cancel</button>
+              <button type="submit" class="btn primary-btn">Submit Ticket</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    
+    <!-- Screen 3: Ticket Conversation -->
+
+    <main id="ticketDetailPage" class="detail-page" hidden>
+      <button type="button" class="back-btn" id="backFromDetailBtn">← Back to Tickets</button>
+
+      <div class="detail-top">
+        <h1 class="detail-heading" id="detailHeading">Ticket #TK-104: Promo code did not apply at checkout</h1>
+        <span class="badge badge-open" id="topBadge">Open</span>
+      </div>
+
+      <div class="detail-columns">
+        <section class="box chat-box" aria-label="Conversation">
+          <div id="messageThread" class="message-thread"></div>
+
+          <div id="resolvedBox" class="resolved-box" hidden>
+            <span>This ticket has been marked as resolved.</span>
+            <button type="button" class="btn secondary-btn small-btn" id="reopenBtn">Reopen Ticket</button>
+          </div>
+
+          <form id="replyForm" class="reply-box">
+            <label for="replyTextarea" class="hidden-label">Write a reply</label>
+            <textarea
+              id="replyTextarea"
+              class="reply-input"
+              rows="3"
+              placeholder="Write a reply..."
+            ></textarea>
+            <span class="error-msg" id="replyError" hidden>Please write a reply before sending.</span>
+            <div class="reply-footer">
+              <div class="toolbar-icons" aria-hidden="true">
+                <span><strong>B</strong></span>
+                <span><em>I</em></span>
+                <span>🔗</span>
+                <span>📎</span>
+              </div>
+              <button type="submit" class="btn primary-btn">Send Reply</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="box meta-box" aria-label="Ticket Information">
+          <h2 class="meta-title">Ticket Information</h2>
+
+          <div class="meta-row">
+            <span class="meta-label">Status</span>
+            <div>
+              <span class="badge badge-open" id="sideBadge">Open</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn secondary-btn full-btn" id="statusToggleBtn">Mark as Resolved</button>
+
+          <hr class="divider" />
+
+          <div class="meta-row">
+            <span class="meta-label">Priority</span>
+            <span class="meta-value" id="metaPriority">Medium</span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-label">Category</span>
+            <span class="meta-value" id="metaCategory">Billing &amp; Payments</span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-label">Created</span>
+            <span class="meta-value" id="metaCreated">Dec 11, 2026</span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-label">Assignee</span>
+            <span class="meta-value" id="metaAssignee">Sara</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
